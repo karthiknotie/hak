@@ -1,2 +1,0 @@
-# Shell scripts run on the Linux VPS: keep Unix line endings even when committed from Windows.
-*.sh text eol=lf

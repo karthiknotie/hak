@@ -70,31 +70,14 @@ read or written; drop them when convenient.
 
 ## Deployment (Hostinger)
 
-Every push to `main` deploys automatically: `.github/workflows/deploy.yml`
-SSHes into the VPS and runs `deploy.sh` in the app folder there. The script
-pulls `main`, runs `npm ci` and `npm run build`, assembles the standalone server
-into `release/`, and reloads it under pm2 (`ecosystem.config.js`, process name
-`blakash`). The live site keeps serving from `release/` while the new build is
-made. To deploy by hand, SSH in and run `bash deploy.sh` in the app folder. To
-re-run a deploy, use **Actions → Deploy to VPS → Run workflow** on GitHub.
+Hostinger is connected to this GitHub repo and deploys `main` automatically:
+every push is cloned, built with `npm run build` on Node 22, and published to
+blakash.com in a couple of minutes. Progress and build logs are under
+**Websites → Deployments** in the Hostinger panel, which also has a
+**Redeploy** button.
 
-`next.config.ts` sets `output: "standalone"`, so `next start` will **not** work;
-pm2 runs `release/server.js`. The server listens on `PORT` (default 3000).
-
-Secrets live in `.env` in the app folder on the server (see `.env.example`).
-pm2 reads it on every deploy. After editing it by hand, run
-`pm2 reload ecosystem.config.js --update-env`.
-
-The workflow needs these GitHub repository secrets (Settings → Secrets and
-variables → Actions):
-
-| Secret | Value |
-| --- | --- |
-| `VPS_HOST` | Server IP or hostname |
-| `VPS_USER` | SSH user that owns the app folder |
-| `VPS_SSH_KEY` | Private key whose public half is in that user's `~/.ssh/authorized_keys` |
-| `VPS_PORT` | SSH port (optional, default 22) |
-| `APP_DIR` | Absolute path of the app folder, e.g. `/var/www/blakash` |
+Set the environment variables from `.env.example` in the Hostinger panel, not
+in git.
 
 `sharp` is a dependency because `next/image` needs it to optimise images on a
 self-hosted server.

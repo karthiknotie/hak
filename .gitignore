@@ -19,9 +19,6 @@
 
 # production
 /build
-/release/
-/release.new/
-/release.old/
 
 # misc
 .DS_Store
