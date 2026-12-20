@@ -3,7 +3,7 @@ import Navbar from "@/components/Navbar";
 import ScrollToTop from "@/components/ScrollToTop";
 
 const TITLE = "Privacy Policy";
-const DESCRIPTION = "BLAKASH Game Studio Privacy Policy — how we collect, use, and protect your information across blakash.com and the Doodle Tow mobile app.";
+const DESCRIPTION = "BLAKASH Game Studio Privacy Policy: how we collect, use, and protect your information across blakash.com and the Doodle Tow mobile app.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -81,9 +81,9 @@ export default function PrivacyPolicyPage() {
           <h3 className={h3Class}>Service Providers</h3>
           <p className={pClass}>We use a few service providers to run the Website. They process data on our behalf:</p>
           <ul className="list-disc pl-5 space-y-2 mb-4">
-            <li className={liClass}><strong className="text-zinc-300">Vercel</strong> – hosts the Website</li>
-            <li className={liClass}><strong className="text-zinc-300">Neon</strong> – hosts our database (where form submissions are stored)</li>
-            <li className={liClass}><strong className="text-zinc-300">Resend</strong> – delivers email notifications when you submit the Collaborate form</li>
+            <li className={liClass}><strong className="text-zinc-300">Hostinger</strong>: hosts the Website</li>
+            <li className={liClass}><strong className="text-zinc-300">Neon</strong>: hosts our database (where form submissions are stored)</li>
+            <li className={liClass}><strong className="text-zinc-300">Resend</strong>: delivers email notifications when you submit the Collaborate form</li>
           </ul>
           <p className={pClass}>We do not share your information with anyone else, except where required by law.</p>
 

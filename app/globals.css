@@ -126,3 +126,16 @@ a, button {
   0%   { background-position: 0 0; }
   100% { background-position: 100% 100%; }
 }
+
+/* Visitors who ask their OS for reduced motion get a still site. The
+   canvas effects also bail out in JS; this covers CSS animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

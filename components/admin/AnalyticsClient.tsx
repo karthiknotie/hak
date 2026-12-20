@@ -38,7 +38,7 @@ export default function AnalyticsClient({ summary }: { summary: AnalyticsSummary
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Weekly chart */}
         <div className="rounded-xl border border-white/8 p-6" style={{ background: "rgba(255,255,255,0.02)" }}>
-          <h2 className="text-lg font-bold font-space mb-1">Traffic — Last 7 Days</h2>
+          <h2 className="text-lg font-bold font-space mb-1">Traffic: Last 7 Days</h2>
           <p className="text-xs text-zinc-500 font-mono mb-6">Real pageviews, by day</p>
           {summary.last7Days.length === 0 ? (
             <p className="text-zinc-600 text-sm font-mono py-10 text-center">No traffic recorded yet.</p>

@@ -1,15 +1,15 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
+// Only pages that do something real. Game content lives in lib/games.ts,
+// not in a database, so there is no Projects/Portfolio/Settings screen.
 const navItems = [
   { label: "Dashboard", href: "/admin", icon: "fa-solid fa-grid-2" },
-  { label: "Projects", href: "/admin/projects", icon: "fa-solid fa-gamepad" },
-  { label: "Portfolio", href: "/admin/portfolio", icon: "fa-solid fa-images" },
   { label: "Analytics", href: "/admin/analytics", icon: "fa-solid fa-chart-line" },
   { label: "Messages", href: "/admin/messages", icon: "fa-solid fa-envelope" },
-  { label: "Settings", href: "/admin/settings", icon: "fa-solid fa-gear" },
 ];
 
 export default function AdminLayout({
@@ -48,9 +48,12 @@ export default function AdminLayout({
       >
         {/* Logo */}
         <div className="h-20 flex items-center gap-3 px-6 border-b border-white/8">
-          <img
+          <Image
             src="/logo/hak-logo.png"
             alt="BLAKASH"
+            width={64}
+            height={64}
+            sizes="32px"
             className="w-8 h-8"
             style={{ filter: "drop-shadow(0 0 8px rgba(217,74,30,0.5))" }}
           />
@@ -137,20 +140,8 @@ export default function AdminLayout({
             >
               <i className="fa-solid fa-bars text-lg" />
             </button>
-            <div className="hidden md:flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/8 text-sm text-zinc-500">
-              <i className="fa-solid fa-magnifying-glass text-xs" />
-              <span className="font-mono text-xs">Search...</span>
-              <kbd className="ml-8 px-1.5 py-0.5 rounded border border-white/10 text-[10px] font-mono text-zinc-600">
-                ⌘K
-              </kbd>
-            </div>
           </div>
           <div className="flex items-center gap-4">
-            <button className="relative text-zinc-400 hover:text-white transition-colors">
-              <i className="fa-solid fa-bell" />
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-ember-400 animate-pulse" />
-            </button>
-            <div className="w-px h-6 bg-white/10" />
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-ash-400 to-ash-600 flex items-center justify-center text-xs font-bold">
                 A

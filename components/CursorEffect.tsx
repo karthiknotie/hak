@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // WebGL fluid-simulation cursor trail (Navier–Stokes based, the well-known
 // Pavel Dogreat technique), adapted into React and retthemed from its
@@ -25,6 +26,7 @@ export default function CursorEffect() {
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return; // no cursor to trail on touch
+    if (prefersReducedMotion()) return; // respect the system setting
 
     const canvas = fluidCanvasRef.current;
     if (!canvas) return;
@@ -77,14 +79,21 @@ export default function CursorEffect() {
       supportLinearFiltering: boolean;
     };
     const pointers = [pointerPrototype()];
-    let dye: any, velocity: any, divergence: any, curlFBO: any, pressureFBO: any;
+
+    // Shapes of the render targets, taken straight from their factories
+    // below, so these stay in step if a factory ever changes.
+    type FBO = ReturnType<typeof createFBO>;
+    type DoubleFBO = ReturnType<typeof createDoubleFBO>;
+
+    let dye: DoubleFBO, velocity: DoubleFBO, pressureFBO: DoubleFBO;
+    let divergence: FBO, curlFBO: FBO;
     let lastUpdateTime = Date.now();
     let colorUpdateTimer = 0.0;
 
-    let copyProgram: any, clearProgram: any, splatProgram: any, advectionProgram: any;
-    let divergenceProgram: any, curlProgram: any, vorticityProgram: any, pressureProgram: any;
-    let gradienSubtractProgram: any, displayMaterial: any;
-    let blit: (target: any, doClear?: boolean) => void;
+    let clearProgram: Program, splatProgram: Program, advectionProgram: Program;
+    let divergenceProgram: Program, curlProgram: Program, vorticityProgram: Program, pressureProgram: Program;
+    let gradienSubtractProgram: Program, displayMaterial: Material;
+    let blit: (target: FBO | null, doClear?: boolean) => void;
 
     function initializeWebGL() {
       const params = {
@@ -104,7 +113,7 @@ export default function CursorEffect() {
 
       const isWebGL2 = "drawBuffers" in gl;
       let supportLinearFiltering = false;
-      let halfFloat: any = null;
+      let halfFloat: OES_texture_half_float | null = null;
 
       if (isWebGL2) {
         (gl as WebGL2RenderingContext).getExtension("EXT_color_buffer_float");
@@ -133,7 +142,7 @@ export default function CursorEffect() {
         formatR = getSupportedFormat(gl.RGBA, gl.RGBA, halfFloatTexType);
       }
 
-      ext = { formatRGBA, formatRG, formatR, halfFloatTexType, supportLinearFiltering } as any;
+      ext = { formatRGBA, formatRG, formatR, halfFloatTexType, supportLinearFiltering };
 
       if (!ext.supportLinearFiltering) {
         config.DYE_RESOLUTION = 256;
@@ -300,20 +309,6 @@ export default function CursorEffect() {
             vT = vUv + vec2(0.0, texelSize.y);
             vB = vUv - vec2(0.0, texelSize.y);
             gl_Position = vec4(aPosition, 0.0, 1.0);
-        }
-      `
-      );
-
-      const copyShader = compileShader(
-        gl.FRAGMENT_SHADER,
-        `
-        precision mediump float;
-        precision mediump sampler2D;
-        varying highp vec2 vUv;
-        uniform sampler2D uTexture;
-
-        void main () {
-            gl_FragColor = texture2D(uTexture, vUv);
         }
       `
       );
@@ -569,7 +564,6 @@ export default function CursorEffect() {
       `
       );
 
-      copyProgram = new Program(baseVertexShader, copyShader);
       clearProgram = new Program(baseVertexShader, clearShader);
       splatProgram = new Program(baseVertexShader, splatShader);
       advectionProgram = new Program(baseVertexShader, advectionShader);
@@ -591,7 +585,7 @@ export default function CursorEffect() {
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.enableVertexAttribArray(0);
 
-      blit = (target: any, doClear = false) => {
+      blit = (target: FBO | null, doClear = false) => {
         if (!target) {
           gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
           gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -836,13 +830,13 @@ export default function CursorEffect() {
       dye.swap();
     }
 
-    function render(target: any) {
+    function render(target: FBO | null) {
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.enable(gl.BLEND);
       drawDisplay(target);
     }
 
-    function drawDisplay(target: any) {
+    function drawDisplay(target: FBO | null) {
       const width = target ? target.width : gl.drawingBufferWidth;
       const height = target ? target.height : gl.drawingBufferHeight;
       displayMaterial.bind();

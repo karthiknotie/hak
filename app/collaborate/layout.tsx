@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const SITE_URL = "https://www.blakash.com/collaborate";
 const TITLE = "Collaborate With BLAKASH";
 const DESCRIPTION =
-  "Partner with BLAKASH — pitch a project, apply to join the team, or propose a creative collaboration with our indie game studio.";
+  "Partner with BLAKASH: pitch a project, apply to join the team, or propose a creative collaboration with our indie game studio.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },

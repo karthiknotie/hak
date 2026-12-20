@@ -1,5 +1,6 @@
 "use client";
 import { useState, Suspense } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 
 export default function AdminLoginPage() {
@@ -46,7 +47,7 @@ function AdminLoginForm() {
     <div className="min-h-screen bg-[#030308] text-white flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-3 mb-8 justify-center">
-          <img src="/logo/hak-logo.png" alt="BLAKASH" className="w-8 h-8" style={{ filter: "drop-shadow(0 0 8px rgba(217,74,30,0.5))" }} />
+          <Image src="/logo/hak-logo.png" alt="BLAKASH" width={64} height={64} sizes="32px" priority className="w-8 h-8" style={{ filter: "drop-shadow(0 0 8px rgba(217,74,30,0.5))" }} />
           <div>
             <span className="text-lg font-black tracking-wider font-cinzel"
               style={{

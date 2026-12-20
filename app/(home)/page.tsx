@@ -1,18 +1,19 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ScrollToTop from "@/components/ScrollToTop";
 import AnimatedSection from "@/components/AnimatedSection";
 import LogoAshEffect from "@/components/LogoAshEffect";
+import GameShelf from "@/components/GameShelf";
+import { MOBILE_GAMES, PC_GAMES } from "@/lib/games";
 
 const visionCards = [
   { icon: "fa-solid fa-gamepad",            title: "Game Development",  desc: "Building and launching original games, from concept to release." },
-  { icon: "fa-solid fa-vr-cardboard",       title: "AR · VR · XR",      desc: "Building interactive experiences beyond traditional screens and dimensions." },
   { icon: "fa-solid fa-screwdriver-wrench", title: "Studio Services",   desc: "Contract development, art, and technical work for other studios, built to your requirements." },
   { icon: "fa-solid fa-people-group",       title: "Collaboration",     desc: "Partnering with other studios, creators, and publishers who share the vision." },
 ];
-
-const featured = { image: "/projects/primeval.png" };
 
 export default function Home() {
   const aboutRef = useRef<HTMLElement>(null);
@@ -62,9 +63,16 @@ export default function Home() {
 
       {/* ══ HERO ══ */}
       <section id="home"
-        className="relative min-h-screen flex items-center bg-cover bg-center overflow-hidden"
-        style={{ backgroundImage: "url('/Image/hak-hero-v1.png')" }}>
+        className="relative min-h-screen flex items-center overflow-hidden">
 
+        <Image
+          src="/Image/hak-hero-v1.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-black/60" />
         <div className="absolute inset-0 pointer-events-none"
           style={{ background: "radial-gradient(ellipse 62% 68% at 50% 46%, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 52%, transparent 84%)" }} />
@@ -74,9 +82,13 @@ export default function Home() {
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-10 text-center">
           <span className="font-mono text-xs sm:text-sm tracking-[0.4em] uppercase text-ash-400/70 block mb-5">Indie Game Studio</span>
-          <img
+          <Image
             src="/logo/HomePage_Logo.png"
             alt="BLAKASH Game Studio"
+            width={1720}
+            height={430}
+            priority
+            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 720px, 860px"
             className="w-full max-w-[380px] sm:max-w-[560px] md:max-w-[720px] lg:max-w-[860px] h-auto mx-auto drop-shadow-[0_0_60px_rgba(0,0,0,0.8)]"
           />
           <p className="font-cinzel font-medium uppercase text-ash-300 mt-4 sm:mt-5"
@@ -85,10 +97,8 @@ export default function Home() {
           </p>
 
           <div className="max-w-2xl mx-auto">
-            <div className="flex items-center justify-center gap-3 sm:gap-5 mt-10 mb-7">
-              <div className="h-px w-8 sm:w-16 shrink-0" style={{ background: "linear-gradient(to right, transparent, #8E9395)" }} />
+            <div className="flex items-center justify-center mt-10 mb-7">
               <span className="text-ash-300 text-sm sm:text-lg tracking-[0.25em] sm:tracking-[0.4em] uppercase font-light whitespace-nowrap">Ideas Never Die</span>
-              <div className="h-px w-8 sm:w-16 shrink-0" style={{ background: "linear-gradient(to left, transparent, #8E9395)" }} />
             </div>
 
             <p className="text-zinc-300 max-w-md sm:max-w-xl mx-auto text-base sm:text-xl leading-8 mb-12">
@@ -96,14 +106,14 @@ export default function Home() {
             </p>
 
             <div className="flex flex-wrap justify-center gap-5">
-              <a href="#featured"
+              <a href="#games"
                 className="inline-flex items-center gap-2 h-12 px-10 font-bold text-sm uppercase tracking-widest text-bone transition-all duration-300 hover:shadow-[0_0_40px_rgba(217,74,30,0.4)] hover:-translate-y-0.5"
                 style={{
                   borderRadius: "8px",
                   background: "linear-gradient(135deg, rgba(217,74,30,0.9), rgba(156,51,21,0.9))",
                   boxShadow: "0 0 30px rgba(217,74,30,0.25)",
                 }}>
-                Our Game <span>→</span>
+                Our Games <span>→</span>
               </a>
               <a href="#about"
                 className="inline-flex items-center h-12 px-10 font-bold text-sm uppercase tracking-widest border border-ash-500/50 text-ash-300 hover:text-bone hover:border-ember-400/60 transition-all duration-300"
@@ -122,9 +132,15 @@ export default function Home() {
 
       {/* ══ ABOUT ══ */}
       <section id="about" ref={aboutRef}
-        className="py-16 sm:py-20 md:py-24 relative overflow-hidden"
-        style={{ backgroundImage: "url('/Image/About_Me.png')", backgroundSize: "cover", backgroundPosition: "center" }}>
+        className="py-16 sm:py-20 md:py-24 relative overflow-hidden">
 
+        <Image
+          src="/Image/About_Me.png"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
         <div className="absolute inset-0 bg-black/88 z-0" />
         <div className="absolute inset-x-0 top-0 h-40 pointer-events-none z-5" style={{ background: "linear-gradient(to bottom, #000, transparent)" }} />
         <div className="absolute inset-x-0 bottom-0 h-40 pointer-events-none z-5" style={{ background: "linear-gradient(to top, #000, transparent)" }} />
@@ -136,10 +152,13 @@ export default function Home() {
             <div ref={logoAreaRef} className="relative flex justify-center items-center min-h-[300px] md:min-h-[440px] overflow-hidden md:order-2">
               <LogoAshEffect containerRef={logoAreaRef} />
               <div className="absolute w-40 h-40 md:w-72 md:h-72 rounded-full bg-ash-500/10 blur-2xl md:blur-3xl animate-pulse pointer-events-none" />
-              <img
+              <Image
                 src="/logo/hak-logo.png"
                 alt="BLAKASH"
-                className="w-60 md:w-72 relative z-10 drop-shadow-[0_0_32px_rgba(217,74,30,0.4)]"
+                width={576}
+                height={576}
+                sizes="288px"
+                className="w-60 md:w-72 h-auto relative z-10 drop-shadow-[0_0_32px_rgba(217,74,30,0.4)]"
                 style={{ animation: "floatUp 4s ease-in-out infinite" }}
               />
             </div>
@@ -151,19 +170,20 @@ export default function Home() {
                 <span className="text-ash-400 ml-0.5" style={{ opacity: showCursor ? 1 : 0, transition: "opacity 0.1s" }}>_</span>
               </h2>
               <p className="text-zinc-300 leading-8 text-lg mb-5">
-                BLAKASH is an indie game studio founded by Arun Kumar — focused on building
-                immersive worlds, original game IPs, and pushing the boundaries of interactive entertainment.
+                BLAKASH is an indie game studio founded by Arun Kumar. We build immersive
+                worlds and original game IPs, and push the boundaries of interactive entertainment.
               </p>
               <p className="text-zinc-400 leading-8 mb-5">
-                Our debut title, Mr. Edward, is a story-driven action experience where science,
-                morality, and survival collide — crafted with care and creative obsession.
+                Our first release, Doodle Tow, is out now on Google Play. Droplets, a neon-lit
+                arcade puzzle game, is in development alongside it.
               </p>
               <p className="text-zinc-400 leading-8 mb-8">
-                Beyond our own titles, we also build AR/VR/XR experiences and take on
+                On PC, Mr. Edward is a story-driven action experience where science, morality,
+                and survival collide, crafted with care and creative obsession. We also take on
                 collaborative and contract work with other studios.
               </p>
               <p className="font-mono text-xs tracking-widest uppercase text-ash-400/60 mb-8">
-                Founded 2026 · One Original Title In Development
+                Founded 2026 · Mobile &amp; PC · One Title Released, Two In Development
               </p>
               <a href="#vision"
                 className="inline-flex items-center gap-2 w-fit text-sm font-bold uppercase tracking-widest text-ash-300 hover:text-ember-400 border-b border-ash-500/40 hover:border-ember-400/60 pb-1 transition-colors duration-300">
@@ -186,18 +206,18 @@ export default function Home() {
               <span className="font-mono text-[11px] tracking-[0.3em] uppercase text-ash-400/70">Vision</span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-space mt-3 text-bone">One Vision. Endless Possibilities.</h2>
               <p className="text-zinc-400 mt-6 leading-7 mb-8">
-                BLAKASH builds original games and immersive AR/VR/XR experiences — and partners
-                with other studios on collaboration and contract work, turning ambitious ideas into
-                real, playable worlds.
+                BLAKASH builds original games for mobile and PC, and partners with other studios
+                on collaboration and contract work, turning ambitious ideas into real, playable
+                worlds.
               </p>
-              <a href="#featured"
+              <a href="#games"
                 className="inline-flex items-center gap-2 w-fit text-sm font-bold uppercase tracking-widest text-ash-300 hover:text-ember-400 border-b border-ash-500/40 hover:border-ember-400/60 pb-1 transition-colors duration-300">
                 Our Vision <span>→</span>
               </a>
             </div>
 
             <div className="relative min-h-[280px] md:min-h-[380px] overflow-hidden">
-              <img src="/Image/Vision.png" alt="BLAKASH Vision" className="absolute inset-0 w-full h-full object-cover" />
+              <Image src="/Image/Vision.png" alt="BLAKASH Vision" fill sizes="(max-width: 768px) 100vw, 560px" className="object-cover" />
               <div className="absolute inset-0 pointer-events-none" style={{ background: `
                 linear-gradient(90deg, #080808 0%, transparent 14%, transparent 86%, #080808 100%),
                 linear-gradient(180deg, #080808 0%, transparent 16%, transparent 84%, #080808 100%),
@@ -206,7 +226,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-x-10 gap-y-12">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-12">
             {visionCards.map(({ icon, title, desc }) => (
               <div key={title} className="group">
                 <i className={`${icon} text-2xl text-ash-400 mb-4 block transition-colors duration-300 group-hover:text-ember-400`} />
@@ -220,66 +240,28 @@ export default function Home() {
       </section>
       </AnimatedSection>
 
-      {/* ══ OUR GAMES ══ */}
+      {/* ══ GAMES ══ */}
       <AnimatedSection>
-      <section id="featured" className="relative py-16 sm:py-20 md:py-24 overflow-hidden" style={{ background: "#0a0806" }}>
+      <section id="games" className="relative py-16 sm:py-20 md:py-24 overflow-hidden" style={{ background: "#0a0806" }}>
+        {/* Old links pointed at #featured; keep that anchor alive. */}
+        <span id="featured" className="absolute -top-20" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 h-32 pointer-events-none z-5" style={{ background: "linear-gradient(to bottom, #000, transparent)" }} />
         <div className="absolute inset-x-0 bottom-0 h-32 pointer-events-none z-5" style={{ background: "linear-gradient(to top, #000, transparent)" }} />
         <div className="max-w-6xl mx-auto px-6 relative z-10">
-          <div className="grid md:grid-cols-2 gap-12 md:gap-16 items-center mb-16 md:mb-20">
 
-            <div className="relative min-h-[320px] md:min-h-[480px] overflow-hidden">
-              <img src={featured.image} alt="Mr. Edward" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 pointer-events-none" style={{ background: `
-                linear-gradient(90deg, #0a0806 0%, transparent 14%, transparent 86%, #0a0806 100%),
-                linear-gradient(180deg, #0a0806 0%, transparent 16%, transparent 84%, #0a0806 100%),
-                radial-gradient(ellipse 75% 75% at 50% 50%, transparent 45%, #0a0806 100%)
-              ` }} />
-            </div>
-
-            <div>
-              <span className="font-mono text-[11px] tracking-[0.3em] uppercase text-ash-400/70">Upcoming Game</span>
-              <h2 className="text-4xl sm:text-5xl md:text-6xl font-black font-space mt-3 mb-4 text-bone">Mr. Edward</h2>
-              <p className="font-space font-bold text-lg sm:text-xl text-ash-300 uppercase tracking-wide mb-6">Science Has A Cost.</p>
-              <span className="font-mono text-xs tracking-widest uppercase text-ash-400/60 block mb-6">
-                Action | Survival | Story Rich
-              </span>
-              <p className="text-zinc-400 leading-7 max-w-md mb-10">
-                A story-driven action experience where experiments, morality, and survival collide.
-              </p>
-              <a href="/games/mr-edward"
-                className="inline-flex items-center gap-2 w-fit text-sm font-bold uppercase tracking-widest text-ash-300 hover:text-ember-400 border-b border-ash-500/40 hover:border-ember-400/60 pb-1 transition-colors duration-300 whitespace-nowrap">
-                View Details <span>→</span>
-              </a>
-            </div>
-
+          <div className="text-center mb-14 md:mb-16">
+            <span className="font-mono text-[11px] tracking-[0.3em] uppercase text-ash-400/70">Our Games</span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-space mt-3 text-bone">
+              Built At BLAKASH
+            </h2>
+            <p className="text-zinc-400 leading-7 mt-5 max-w-xl mx-auto">
+              Original titles for mobile and PC, shipped and in the making.
+            </p>
           </div>
 
-          {/* Secondary title */}
-          <div className="border-t border-white/8 pt-12 md:pt-16">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-10">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl shrink-0 overflow-hidden border border-white/10">
-                <img src="/Games/Mobile_Games/DoodleTow/Gameicon.png" alt="Doodle Tow icon" className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1">
-                <span className="font-mono text-[11px] tracking-[0.3em] uppercase text-ash-400/70">Also In Development</span>
-                <h3 className="text-2xl sm:text-3xl font-bold font-space mt-2 mb-2 text-bone">
-                  Doodle Tow
-                </h3>
-                <span className="font-mono text-xs tracking-widest uppercase text-ash-400/60 block mb-3">
-                  Mobile · 2D · Coming Soon To Google Play
-                </span>
-                <p className="text-zinc-400 leading-7 max-w-md mb-4">
-                  Draw the road while you drive — 200 levels in 4 doodle worlds, boss fights,
-                  the endless Doodle Run, daily challenges and 10 vehicles with special powers.
-                </p>
-                <a href="/games/doodle-tow"
-                  className="inline-flex items-center gap-2 w-fit text-sm font-bold uppercase tracking-widest text-ash-300 hover:text-ember-400 border-b border-ash-500/40 hover:border-ember-400/60 pb-1 transition-colors duration-300 whitespace-nowrap">
-                  View Details <span>→</span>
-                </a>
-              </div>
-            </div>
-          </div>
+          <GameShelf title="Mobile Games" games={MOBILE_GAMES} className="mb-10 md:mb-20" />
+          <GameShelf title="PC Games" games={PC_GAMES} />
+
         </div>
       </section>
       </AnimatedSection>
@@ -299,11 +281,11 @@ export default function Home() {
           <p className="text-zinc-400 leading-7 mb-10">
             Interested in partnerships, publishing, collaboration, or contract work? We&apos;d love to hear from you.
           </p>
-          <a href="/collaborate"
+          <Link href="/collaborate"
             className="inline-flex items-center gap-2 h-12 px-10 font-bold text-sm uppercase tracking-widest border border-ash-500/50 text-ash-300 hover:text-bone hover:border-ember-400/60 hover:shadow-[0_0_24px_rgba(217,74,30,0.2)] transition-all duration-300"
             style={{ borderRadius: "8px" }}>
             Get In Touch
-          </a>
+          </Link>
         </div>
       </section>
       </AnimatedSection>
@@ -315,7 +297,7 @@ export default function Home() {
           {/* Brand block */}
           <div className="py-10 flex flex-col items-center text-center gap-4" style={{ borderBottom: "1px solid rgba(142,147,149,0.1)" }}>
             <div className="flex items-center gap-3">
-              <img src="/logo/Logo%20header.png" alt="BLAKASH" className="w-8 h-8" />
+              <Image src="/logo/logo-header.png" alt="BLAKASH" width={64} height={64} sizes="32px" className="w-8 h-8" />
             </div>
             <p className="text-ash-400/70 text-xs tracking-[0.3em] uppercase">Ideas Never Die</p>
           </div>
@@ -326,15 +308,22 @@ export default function Home() {
               {[
                 { label: "Studio", href: "#about" },
                 { label: "Vision", href: "#vision" },
-                { label: "Game", href: "#featured" },
+                { label: "Games", href: "#games" },
                 { label: "Careers", href: "/careers" },
                 { label: "Press", href: "/press" },
-              ].map((item) => (
-                <a key={item.label} href={item.href}
-                  className="text-sm tracking-wide text-zinc-400 hover:text-bone transition-colors duration-300">
-                  {item.label}
-                </a>
-              ))}
+              ].map((item) =>
+                item.href.startsWith("#") ? (
+                  <a key={item.label} href={item.href}
+                    className="text-sm tracking-wide text-zinc-400 hover:text-bone transition-colors duration-300">
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link key={item.label} href={item.href}
+                    className="text-sm tracking-wide text-zinc-400 hover:text-bone transition-colors duration-300">
+                    {item.label}
+                  </Link>
+                )
+              )}
             </div>
             <div className="flex items-center gap-5">
               {[
@@ -357,12 +346,12 @@ export default function Home() {
           <div className="py-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
             <p className="text-zinc-600 text-xs font-mono tracking-widest">© 2026 BLAKASH Game Studio. All Rights Reserved.</p>
             <div className="flex items-center gap-4">
-              <a href="/privacy" className="text-zinc-600 text-xs font-mono tracking-widest hover:text-zinc-400 transition-colors duration-300">
+              <Link href="/privacy" className="text-zinc-600 text-xs font-mono tracking-widest hover:text-zinc-400 transition-colors duration-300">
                 Privacy
-              </a>
-              <a href="/terms" className="text-zinc-600 text-xs font-mono tracking-widest hover:text-zinc-400 transition-colors duration-300">
+              </Link>
+              <Link href="/terms" className="text-zinc-600 text-xs font-mono tracking-widest hover:text-zinc-400 transition-colors duration-300">
                 Terms
-              </a>
+              </Link>
             </div>
           </div>
 

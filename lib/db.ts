@@ -1,9 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 
 // Reads the Postgres connection string from whichever env var your
-// provider sets. Vercel's Postgres/Neon marketplace integration sets
-// DATABASE_URL (and often POSTGRES_URL as an alias) automatically once
-// you provision the database from your Vercel project's Storage tab.
+// provider sets. DATABASE_URL is the one documented in .env.example.
 const connectionString =
   process.env.DATABASE_URL ||
   process.env.POSTGRES_URL ||
@@ -13,7 +11,7 @@ export function isDbConfigured() {
   return Boolean(connectionString);
 }
 
-// Lazily created — avoids throwing at import time (e.g. during local
+// Lazily created — avoids throwing at import time (e.g. during a local
 // `npm run build`) when the env var isn't set yet.
 let sqlClient: ReturnType<typeof neon> | null = null;
 function getSql() {
@@ -27,6 +25,7 @@ function getSql() {
 }
 
 let schemaReady: Promise<void> | null = null;
+
 function ensureSchema() {
   if (!schemaReady) {
     const sql = getSql();
@@ -50,59 +49,13 @@ function ensureSchema() {
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         )
       `;
-      await sql`
-        CREATE TABLE IF NOT EXISTS projects (
-          id SERIAL PRIMARY KEY,
-          name TEXT NOT NULL,
-          status TEXT NOT NULL DEFAULT 'In Development',
-          progress INTEGER NOT NULL DEFAULT 0,
-          engine TEXT NOT NULL DEFAULT '',
-          genre TEXT NOT NULL DEFAULT '',
-          platform TEXT NOT NULL DEFAULT '',
-          description TEXT NOT NULL DEFAULT '',
-          color TEXT NOT NULL DEFAULT 'purple',
-          image TEXT NOT NULL DEFAULT '',
-          link TEXT NOT NULL DEFAULT '',
-          sort_order INTEGER NOT NULL DEFAULT 0,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-        )
-      `;
-      await sql`
-        CREATE TABLE IF NOT EXISTS portfolio_items (
-          id SERIAL PRIMARY KEY,
-          title TEXT NOT NULL,
-          category TEXT NOT NULL DEFAULT '',
-          status TEXT NOT NULL DEFAULT 'Published',
-          image TEXT NOT NULL DEFAULT '',
-          description TEXT NOT NULL DEFAULT '',
-          link TEXT NOT NULL DEFAULT '',
-          sort_order INTEGER NOT NULL DEFAULT 0,
-          created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-          updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-        )
-      `;
-      await sql`
-        CREATE TABLE IF NOT EXISTS admin_settings (
-          id INTEGER PRIMARY KEY DEFAULT 1,
-          studio_name TEXT NOT NULL DEFAULT 'BLAKASH',
-          tagline TEXT NOT NULL DEFAULT 'Ideas Never Die',
-          description TEXT NOT NULL DEFAULT '',
-          seo_title TEXT NOT NULL DEFAULT '',
-          seo_description TEXT NOT NULL DEFAULT '',
-          social_links JSONB NOT NULL DEFAULT '{}'::jsonb,
-          preferences JSONB NOT NULL DEFAULT '{}'::jsonb,
-          notifications JSONB NOT NULL DEFAULT '{}'::jsonb,
-          profile_name TEXT NOT NULL DEFAULT 'Arun Kumar',
-          profile_email TEXT NOT NULL DEFAULT 'connect@blakash.com',
-          profile_role TEXT NOT NULL DEFAULT 'Founder & Creative Director',
-          profile_avatar TEXT NOT NULL DEFAULT '',
-          updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-          CONSTRAINT admin_settings_single_row CHECK (id = 1)
-        )
-      `;
-      await sql`INSERT INTO admin_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING`;
     })();
+
+    // Never cache a rejection: one transient failure on a cold start would
+    // otherwise poison every later request on this instance.
+    schemaReady.catch(() => {
+      schemaReady = null;
+    });
   }
   return schemaReady;
 }
@@ -210,182 +163,37 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
   return { totalViews, uniquePaths, last7Days, topPages };
 }
 
-export type Project = {
-  id: number;
-  name: string;
-  status: string;
-  progress: number;
-  engine: string;
-  genre: string;
-  platform: string;
-  description: string;
-  color: string;
-  image: string;
-  link: string;
-  sort_order: number;
-  created_at: string;
-  updated_at: string;
+export type DashboardStats = {
+  totalViews: number;
+  views7Days: number;
+  totalSubmissions: number;
+  unreadSubmissions: number;
+  topPages: { path: string; views: number }[];
+  recentSubmissions: Pick<Submission, "id" | "name" | "category" | "read" | "created_at">[];
 };
 
-export type ProjectInput = {
-  name: string;
-  status: string;
-  progress: number;
-  engine: string;
-  genre: string;
-  platform: string;
-  description: string;
-  color: string;
-  image: string;
-  link: string;
-};
-
-export async function getProjects(): Promise<Project[]> {
+/** Everything the admin landing page shows. All of it is real. */
+export async function getDashboardStats(): Promise<DashboardStats> {
   const sql = getSql();
   await ensureSchema();
-  const rows = await sql`SELECT * FROM projects ORDER BY sort_order ASC, id ASC`;
-  return rows as Project[];
-}
 
-export async function createProject(input: ProjectInput): Promise<Project> {
-  const sql = getSql();
-  await ensureSchema();
-  const rows = (await sql`
-    INSERT INTO projects (name, status, progress, engine, genre, platform, description, color, image, link)
-    VALUES (${input.name}, ${input.status}, ${input.progress}, ${input.engine}, ${input.genre}, ${input.platform}, ${input.description}, ${input.color}, ${input.image}, ${input.link})
-    RETURNING *
-  `) as Project[];
-  return rows[0];
-}
+  const [views, recentViews, subs, unread, top, recent] = await Promise.all([
+    sql`SELECT COUNT(*)::int AS count FROM pageviews`,
+    sql`SELECT COUNT(*)::int AS count FROM pageviews WHERE created_at > now() - interval '7 days'`,
+    sql`SELECT COUNT(*)::int AS count FROM submissions`,
+    sql`SELECT COUNT(*)::int AS count FROM submissions WHERE read = FALSE`,
+    sql`SELECT path, COUNT(*)::int AS views FROM pageviews GROUP BY path ORDER BY views DESC LIMIT 5`,
+    sql`SELECT id, name, category, read, created_at FROM submissions ORDER BY created_at DESC LIMIT 5`,
+  ]);
 
-export async function updateProject(id: number, input: Partial<ProjectInput>): Promise<Project | undefined> {
-  const sql = getSql();
-  await ensureSchema();
-  const current = (await sql`SELECT * FROM projects WHERE id = ${id}`) as Project[];
-  if (!current[0]) return undefined;
-  const merged = { ...current[0], ...input };
-  const rows = (await sql`
-    UPDATE projects SET
-      name = ${merged.name}, status = ${merged.status}, progress = ${merged.progress},
-      engine = ${merged.engine}, genre = ${merged.genre}, platform = ${merged.platform},
-      description = ${merged.description}, color = ${merged.color}, image = ${merged.image},
-      link = ${merged.link}, updated_at = now()
-    WHERE id = ${id}
-    RETURNING *
-  `) as Project[];
-  return rows[0];
-}
+  const count = (rows: unknown) => ((rows as { count: number }[])[0]?.count ?? 0);
 
-export async function deleteProject(id: number) {
-  const sql = getSql();
-  await ensureSchema();
-  await sql`DELETE FROM projects WHERE id = ${id}`;
-}
-
-export type PortfolioItem = {
-  id: number;
-  title: string;
-  category: string;
-  status: string;
-  image: string;
-  description: string;
-  link: string;
-  sort_order: number;
-  created_at: string;
-  updated_at: string;
-};
-
-export type PortfolioItemInput = {
-  title: string;
-  category: string;
-  status: string;
-  image: string;
-  description: string;
-  link: string;
-};
-
-export async function getPortfolioItems(): Promise<PortfolioItem[]> {
-  const sql = getSql();
-  await ensureSchema();
-  const rows = await sql`SELECT * FROM portfolio_items ORDER BY sort_order ASC, id ASC`;
-  return rows as PortfolioItem[];
-}
-
-export async function createPortfolioItem(input: PortfolioItemInput): Promise<PortfolioItem> {
-  const sql = getSql();
-  await ensureSchema();
-  const rows = (await sql`
-    INSERT INTO portfolio_items (title, category, status, image, description, link)
-    VALUES (${input.title}, ${input.category}, ${input.status}, ${input.image}, ${input.description}, ${input.link})
-    RETURNING *
-  `) as PortfolioItem[];
-  return rows[0];
-}
-
-export async function updatePortfolioItem(id: number, input: Partial<PortfolioItemInput>): Promise<PortfolioItem | undefined> {
-  const sql = getSql();
-  await ensureSchema();
-  const current = (await sql`SELECT * FROM portfolio_items WHERE id = ${id}`) as PortfolioItem[];
-  if (!current[0]) return undefined;
-  const merged = { ...current[0], ...input };
-  const rows = (await sql`
-    UPDATE portfolio_items SET
-      title = ${merged.title}, category = ${merged.category}, status = ${merged.status},
-      image = ${merged.image}, description = ${merged.description}, link = ${merged.link},
-      updated_at = now()
-    WHERE id = ${id}
-    RETURNING *
-  `) as PortfolioItem[];
-  return rows[0];
-}
-
-export async function deletePortfolioItem(id: number) {
-  const sql = getSql();
-  await ensureSchema();
-  await sql`DELETE FROM portfolio_items WHERE id = ${id}`;
-}
-
-export type AdminSettings = {
-  id: number;
-  studio_name: string;
-  tagline: string;
-  description: string;
-  seo_title: string;
-  seo_description: string;
-  social_links: Record<string, string>;
-  preferences: Record<string, boolean>;
-  notifications: Record<string, boolean>;
-  profile_name: string;
-  profile_email: string;
-  profile_role: string;
-  profile_avatar: string;
-  updated_at: string;
-};
-
-export async function getSettings(): Promise<AdminSettings> {
-  const sql = getSql();
-  await ensureSchema();
-  const rows = (await sql`SELECT * FROM admin_settings WHERE id = 1`) as AdminSettings[];
-  return rows[0];
-}
-
-export async function updateSettings(input: Partial<Omit<AdminSettings, "id" | "updated_at">>): Promise<AdminSettings> {
-  const sql = getSql();
-  await ensureSchema();
-  const current = await getSettings();
-  const merged = { ...current, ...input };
-  const rows = (await sql`
-    UPDATE admin_settings SET
-      studio_name = ${merged.studio_name}, tagline = ${merged.tagline}, description = ${merged.description},
-      seo_title = ${merged.seo_title}, seo_description = ${merged.seo_description},
-      social_links = ${JSON.stringify(merged.social_links)}::jsonb,
-      preferences = ${JSON.stringify(merged.preferences)}::jsonb,
-      notifications = ${JSON.stringify(merged.notifications)}::jsonb,
-      profile_name = ${merged.profile_name}, profile_email = ${merged.profile_email},
-      profile_role = ${merged.profile_role}, profile_avatar = ${merged.profile_avatar},
-      updated_at = now()
-    WHERE id = 1
-    RETURNING *
-  `) as AdminSettings[];
-  return rows[0];
+  return {
+    totalViews: count(views),
+    views7Days: count(recentViews),
+    totalSubmissions: count(subs),
+    unreadSubmissions: count(unread),
+    topPages: top as { path: string; views: number }[],
+    recentSubmissions: recent as DashboardStats["recentSubmissions"],
+  };
 }

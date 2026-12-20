@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
+import Link from "next/link";
 import ScrollToTop from "@/components/ScrollToTop";
 
 const TITLE = "Terms of Service";
-const DESCRIPTION = "BLAKASH Terms of Service — the terms that apply to using blakash.com.";
+const DESCRIPTION = "BLAKASH Terms of Service: the terms that apply to using blakash.com.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -50,8 +51,8 @@ export default function TermsPage() {
           <h2 className={h2Class}>Using the Website</h2>
           <p className={pClass}>
             You may browse the Website and use the Collaborate form to contact us for legitimate
-            purposes — partnerships, publishing inquiries, collaboration, contract work, or job
-            inquiries. You agree not to misuse the Website, including attempting to disrupt its
+            purposes such as partnerships, publishing inquiries, collaboration, contract work or
+            job inquiries. You agree not to misuse the Website, including attempting to disrupt its
             operation, submit false information, or access areas of the site you&apos;re not
             authorized to access (such as the admin dashboard).
           </p>
@@ -68,7 +69,7 @@ export default function TermsPage() {
           <p className={pClass}>
             When you submit information through our Collaborate form, you confirm that the
             information you provide is accurate and that you have the right to share it with us.
-            See our <a href="/privacy" className="text-ash-300 hover:text-ember-400 underline transition-colors duration-300">Privacy Policy</a>{" "}
+            See our <Link href="/privacy" className="text-ash-300 hover:text-ember-400 underline transition-colors duration-300">Privacy Policy</Link>{" "}
             for how we handle that information.
           </p>
 

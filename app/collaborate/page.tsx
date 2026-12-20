@@ -10,7 +10,7 @@ const categories = [
     label: "Creators",
     icon: "✦",
     desc: "Artists & content creators",
-    longDesc: "You create content — videos, streams, reviews, tutorials, or social media — and want to partner with BLAKASH to showcase our games or co-create original content.",
+    longDesc: "You create content such as videos, streams, reviews, tutorials or social media, and want to partner with BLAKASH to showcase our games or co-create original content.",
     fields: [
       { name: "channel", label: "Channel / Platform", placeholder: "YouTube, Twitch, Instagram, etc.", type: "text", required: true },
       { name: "audience", label: "Audience Size", placeholder: "e.g. 50K subscribers", type: "text" },
@@ -37,7 +37,7 @@ const categories = [
     label: "Developers",
     icon: "⚙",
     desc: "Game & web engineers",
-    longDesc: "You're a game developer, web engineer, or technical artist who wants to contribute to BLAKASH projects — from gameplay programming to tools, networking, or web platform work.",
+    longDesc: "You're a game developer, web engineer, or technical artist who wants to contribute to BLAKASH projects, from gameplay programming to tools, networking or web platform work.",
     fields: [
       { name: "role", label: "Developer Role", placeholder: "Gameplay programmer, tools dev, web dev...", type: "text" },
       { name: "tech_stack", label: "Tech Stack", placeholder: "Unreal C++, Blueprint, React, Node...", type: "text" },
@@ -81,7 +81,7 @@ const categories = [
     label: "Other",
     icon: "✳",
     desc: "Anything else",
-    longDesc: "Not quite a creator, artist, developer, studio, or publisher? Tell us what you have in mind — licensing, events, community, or anything else — and we'll figure out the right fit together.",
+    longDesc: "Not quite a creator, artist, developer, studio, or publisher? Tell us what you have in mind, whether that's licensing, events, community or anything else, and we'll figure out the right fit together.",
     fields: [
       { name: "interest_area", label: "Area of Interest", placeholder: "e.g. licensing, merchandising, events, community...", type: "text" },
       { name: "background", label: "Your Background", placeholder: "Tell us a bit about yourself or your organization...", type: "text" },
@@ -101,19 +101,14 @@ export default function CollaboratePage() {
 function CollaborateContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("category") || "";
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(
+    () => categories.find((c) => c.id === initialCategory)?.id ?? null
+  );
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const formRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (initialCategory) {
-      const match = categories.find((c) => c.id === initialCategory);
-      if (match) setSelected(match.id);
-    }
-  }, [initialCategory]);
 
   useEffect(() => {
     if (selected && formRef.current) {
@@ -297,12 +292,10 @@ function CollaborateContent() {
           <div className="max-w-3xl mx-auto px-6 relative z-10">
             {/* Category header */}
             <div className="text-center mb-12">
-              <div className="inline-flex items-center gap-3 mb-4">
-                <div className="h-px w-12 bg-gradient-to-r from-transparent to-ash-400/50" />
+              <div className="inline-flex items-center mb-4">
                 <span className="text-3xl" style={{ filter: "drop-shadow(0 0 10px rgba(142,147,149,0.5))" }}>
                   {activeCategory.icon}
                 </span>
-                <div className="h-px w-12 bg-gradient-to-l from-transparent to-ash-400/50" />
               </div>
               <h2 className="text-2xl sm:text-4xl font-bold font-cinzel mb-4">
                 Collaborate as{" "}
@@ -418,8 +411,8 @@ function CollaborateContent() {
                   </div>
                   <p className="text-[11px] font-mono text-zinc-600 text-center mt-5">
                     Your submission is kept confidential and used only to evaluate your inquiry. We retain it
-                    for as long as reasonably needed to respond — see our{" "}
-                    <a href="/privacy" className="text-ash-400 hover:text-ember-400 underline transition-colors duration-300">Privacy Policy</a>.
+                    for as long as reasonably needed to respond. See our{" "}
+                    <Link href="/privacy" className="text-ash-400 hover:text-ember-400 underline transition-colors duration-300">Privacy Policy</Link>.
                   </p>
                 </div>
               </form>

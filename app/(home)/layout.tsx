@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const SITE_URL = "https://www.blakash.com";
-const HOME_TITLE = "BLAKASH — Indie Game Studio";
+const HOME_TITLE = "BLAKASH | Indie Game Studio";
 const HOME_DESCRIPTION =
   "BLAKASH is an independent game studio crafting original games, immersive worlds, and unforgettable experiences. Explore our upcoming games, portfolio, and studio, or collaborate with us.";
 

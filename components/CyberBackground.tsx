@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 // Ambient site-wide backdrop: ash is the dominant motion, embers are rare sparks.
 export default function CyberBackground() {
@@ -7,6 +8,7 @@ export default function CyberBackground() {
   const rafRef = useRef(0);
 
   useEffect(() => {
+    if (prefersReducedMotion()) return; // no drifting ash for visitors who opted out
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");

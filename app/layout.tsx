@@ -39,7 +39,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.blakash.com"),
   title: {
-    default: "BLAKASH — Indie Game Studio",
+    default: "BLAKASH | Indie Game Studio",
     template: "%s | BLAKASH",
   },
   description:

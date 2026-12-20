@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
+import Link from "next/link";
 import ScrollToTop from "@/components/ScrollToTop";
 
 const TITLE = "Careers";
@@ -48,15 +49,15 @@ export default function CareersPage() {
 
           <p className="text-zinc-400 leading-8 text-lg max-w-xl mx-auto mb-4">
             We don&apos;t have any specific roles open at the moment. BLAKASH is still a small,
-            early-stage studio — but we&apos;re always excited to hear from talented developers,
+            early-stage studio, but we&apos;re always excited to hear from talented developers,
             artists, and creators who want to be part of what we&apos;re building.
           </p>
           <p className="text-zinc-500 leading-7 max-w-xl mx-auto mb-14">
-            If that&apos;s you, reach out through our collaboration form — tell us about your
+            If that&apos;s you, reach out through our collaboration form. Tell us about your
             work, and we&apos;ll keep you in mind as the studio grows.
           </p>
 
-          <a href="/collaborate"
+          <Link href="/collaborate"
             className="inline-flex items-center gap-2 h-14 px-10 font-bold text-sm uppercase tracking-widest text-bone transition-all duration-300 hover:shadow-[0_0_40px_rgba(217,74,30,0.4)]"
             style={{
               borderRadius: "8px",
@@ -64,12 +65,12 @@ export default function CareersPage() {
               boxShadow: "0 0 30px rgba(217,74,30,0.25)",
             }}>
             Get In Touch <span>→</span>
-          </a>
+          </Link>
 
           <p className="text-[11px] font-mono text-zinc-600 mt-8 max-w-md mx-auto">
             Your submission is kept confidential and used only to evaluate your inquiry. We retain it
-            for as long as reasonably needed to respond — see our{" "}
-            <a href="/privacy" className="text-ash-400 hover:text-ember-400 underline transition-colors duration-300">Privacy Policy</a>.
+            for as long as reasonably needed to respond. See our{" "}
+            <Link href="/privacy" className="text-ash-400 hover:text-ember-400 underline transition-colors duration-300">Privacy Policy</Link>.
           </p>
         </div>
       </section>
